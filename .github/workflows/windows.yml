@@ -26,7 +26,8 @@ jobs:
           (cd installer && makensis -V2 -INPUTCHARSET UTF8 -DEXE="$EXE" -DVER="$VER" -DOUT="$OUT/RustClean_${VER}_Instalador.exe" RustClean.nsi)
           (cd "$OUT" && sha256sum *.exe > SHA256.txt)
           cp "$EXE" tests/RustClean.exe
-          cp "$(ls -t target/x86_64-pc-windows-gnu/release/deps/rustclean-*.exe | head -1)" tests/pruebas.exe
+          T=$(cargo test --locked --release --no-run --target x86_64-pc-windows-gnu --message-format=json | jq -r 'select(.profile.test == true and .executable != null) | .executable' | tail -1)
+          test -n "$T"; cp "$T" tests/pruebas.exe
       - uses: actions/upload-artifact@v4
         with:
           name: RustClean-Instalador
