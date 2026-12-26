@@ -1,0 +1,76 @@
+name: RustClean Windows x64
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64 nsis
+      - run: rustup target add x86_64-pc-windows-gnu
+      - run: cargo test --locked
+      - run: cargo build --locked --release --target x86_64-pc-windows-gnu
+      - name: Compile the Windows tests
+        run: cargo test --locked --release --no-run --target x86_64-pc-windows-gnu
+      - name: Installer
+        run: |
+          VER=$(sed -n 's/^version="\(.*\)"/\1/p' Cargo.toml)
+          OUT="$PWD/out"; mkdir -p "$OUT" tests
+          EXE="$PWD/target/x86_64-pc-windows-gnu/release/rustclean.exe"
+          (cd installer && makensis -V2 -INPUTCHARSET UTF8 -DEXE="$EXE" -DVER="$VER" -DOUT="$OUT/RustClean_${VER}_Instalador.exe" RustClean.nsi)
+          (cd "$OUT" && sha256sum *.exe > SHA256.txt)
+          cp "$EXE" tests/RustClean.exe
+          cp "$(ls -t target/x86_64-pc-windows-gnu/release/deps/rustclean-*.exe | head -1)" tests/pruebas.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RustClean-Instalador
+          path: out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pruebas
+          path: tests
+  windows:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pruebas
+          path: pruebas
+      - name: Tests on Windows
+        shell: pwsh
+        run: |
+          .\pruebas\pruebas.exe
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Open the app
+        shell: pwsh
+        run: |
+          $p = Start-Process .\pruebas\RustClean.exe -PassThru
+          try {
+            Start-Sleep -Seconds 6
+            $p.Refresh()
+            if ($p.HasExited -or $p.MainWindowHandle -eq 0) { throw 'No window' }
+          } finally {
+            if (!$p.HasExited) { $p.Kill() }
+          }
+  release:
+    # Al subir una etiqueta v0.7.2 se prepara la versión como borrador.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: RustClean-Instalador
+          path: out
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --draft --generate-notes --title "RustClean ${GITHUB_REF_NAME#v}"

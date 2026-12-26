@@ -1,4 +1,6 @@
-# RustClean 0.7.1
+# RustClean 0.7.2
+
+**[English](README.en.md)** · Español
 
 Limpieza y mantenimiento para Windows x64, en español e inglés. Hecho en Rust y Slint. Todo se ejecuta en tu equipo: no envía datos a ningún sitio.
 
@@ -11,14 +13,14 @@ Limpieza y mantenimiento para Windows x64, en español e inglés. Hecho en Rust 
 3. [Qué no toca nunca](#qué-no-toca-nunca)
 4. [Herramientas](#herramientas)
 5. [Ajustes](#ajustes)
-6. [Cambios de la 0.7.1](#cambios-de-la-071), [de la 0.7.0](#cambios-de-la-070), [de la 0.6.1](#cambios-de-la-061), [de la 0.6.0](#cambios-de-la-060), [de la 0.5.3](#cambios-de-la-053), [de la 0.5.2](#cambios-de-la-052), [de la 0.5.1](#cambios-de-la-051) y [de la 0.5](#cambios-de-la-05)
+6. [Cambios de la 0.7.2](#cambios-de-la-072), [de la 0.7.1](#cambios-de-la-071), [de la 0.7.0](#cambios-de-la-070), [de la 0.6.1](#cambios-de-la-061), [de la 0.6.0](#cambios-de-la-060), [de la 0.5.3](#cambios-de-la-053), [de la 0.5.2](#cambios-de-la-052), [de la 0.5.1](#cambios-de-la-051) y [de la 0.5](#cambios-de-la-05)
 7. [Desarrollo y pruebas](#desarrollo-y-pruebas)
 8. [Estado](#estado)
-9. [Créditos](#créditos)
+9. [Licencia y créditos](#licencia-y-créditos)
 
 ## Cómo se usa
 
-1. Abre el instalador y pulsa **Instalar**. Se instala para tu usuario, sin permisos de administrador. También funciona sin instalar: basta con abrir RustClean.exe.
+1. Descarga el instalador desde **Releases**, ábrelo y pulsa **Instalar**. Se instala para tu usuario, sin permisos de administrador. También funciona sin instalar: basta con abrir RustClean.exe.
 2. Pulsa **Analizar ahora**. Cierra antes los navegadores: lo que esté abierto se conserva.
 3. Pulsa **Limpiar** para actuar sobre todo lo apto, o **Revisar** para elegir archivo a archivo.
 4. Elige **Eliminar y liberar** (libera el espacio ahora, no se puede deshacer) o **A cuarentena** (se puede restaurar, pero sigue ocupando espacio).
@@ -70,6 +72,10 @@ Los archivos de las carpetas del sistema y la papelera solo admiten eliminación
 - **Animaciones**: activadas o quitadas.
 
 Se guardan en %LOCALAPPDATA%\RustClean, igual que la cuarentena. La cuarentena de la 0.4 sigue siendo válida.
+
+## Cambios de la 0.7.2
+
+- RustClean pasa a ser código abierto, con licencia GPL-3.0.
 
 ## Cambios de la 0.7.1
 
@@ -154,15 +160,23 @@ Instalador, con NSIS 3:
 
 ```sh
 cd installer
-makensis -INPUTCHARSET UTF8 -DEXE=ruta/rustclean.exe -DVER=0.7.1 -DOUT=RustClean_0.7.1_Instalador.exe RustClean.nsi
+makensis -INPUTCHARSET UTF8 -DEXE=ruta/rustclean.exe -DVER=0.7.2 -DOUT=RustClean_0.7.2_Instalador.exe RustClean.nsi
 ```
 
 `vendor/i-slint-backend-winit` es la versión 1.13.1 original con dos correcciones: `frame_throttle.rs` (pantallas que informan de 0 Hz) y `renderer/sw.rs` con `event_loop.rs` (repintado completo al restaurar la ventana).
 
 ## Estado
 
-Compilado para Windows de 64 bits y probado con Wine y datos de prueba, instalador incluido. Falta validarlo en Windows real: permisos de administrador, WinGet, papelera de Windows, escalado y cachés auténticas. El ejecutable no lleva firma digital, así que SmartScreen puede avisar al abrirlo.
+Para Windows 10 y 11 de 64 bits. Probado en un equipo real y con pruebas automáticas. Está en desarrollo: antes de limpiar, lee la confirmación y usa la cuarentena si tienes dudas.
 
-## Créditos
+El programa **no lleva firma digital**, así que Windows puede mostrar un aviso de SmartScreen al instalarlo: **Más información → Ejecutar de todas formas**. Descárgalo solo desde este repositorio. Junto a cada versión está su SHA-256; para comprobarlo:
 
-Interfaz realizada con [Slint](https://slint.dev/). Consulta Acerca de y THIRD_PARTY.txt. El autor aún no ha elegido una licencia de redistribución para el código propio.
+```powershell
+Get-FileHash .\RustClean_0.7.2_Instalador.exe
+```
+
+## Licencia y créditos
+
+© 2026 RUST_SOLUTIONS. Código abierto con licencia [GPL-3.0](LICENSE): puedes usarlo, estudiarlo, cambiarlo y compartirlo. Si distribuyes una versión modificada, tiene que ser también GPL-3.0 y con su código. Se ofrece sin garantía.
+
+Interfaz realizada con [Slint](https://slint.dev/), que aquí se usa bajo su opción GPL-3.0. Los avisos del resto de componentes están en [THIRD_PARTY.txt](THIRD_PARTY.txt). Los nombres de otros programas pertenecen a sus dueños.
